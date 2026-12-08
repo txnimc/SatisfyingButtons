@@ -1,0 +1,18 @@
+[
+  {
+    "regex": "\\bGuiGraphicsExtractor\\b",
+    "to": "GuiGraphics",
+    "when": "<26.1"
+  },
+  {
+    "regex": "\\bIdentifier\\b",
+    "to": "ResourceLocation",
+    "when": "<26.1"
+  },
+  {
+    "regex": "\\bextractRenderState\\b",
+    "to": "render",
+    "when": "<26.1",
+    "files": "^Checks\\.java$"
+  }
+]

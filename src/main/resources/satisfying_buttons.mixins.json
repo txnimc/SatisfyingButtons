@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "toni.satisfyingbuttons.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "plugin": "toni.satisfyingbuttons.mixin.SatisfyingButtonsMixinPlugin",
+  "mixins": [],
+  "client": [],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,54 @@
+# The hover effects, on a test screen with one button and a scripted mouse position (the real mouse is not used).
+cmd time set 6000
+cmd gamemode creative @a
+cmd tp @a 0.5 -60 0.5 -90 0
+wait 40
+java mod_loaded
+java sb_sound_assets
+
+# slow fade (5 s) so a half-way frame can be seen
+java sb_config 5000 true true
+java sb_open
+wait 10
+screen test_screen TestScreen
+java sb_drawn none none
+java sb_sounds 0 0
+shot 01_away
+
+java sb_mouse over
+wait 30
+java sb_drawn partial partial
+java sb_sounds 1 0
+shot 02_fading
+
+wait 90
+java sb_drawn full full
+shot 03_hovered
+
+java sb_mouse away
+wait 5
+java sb_drawn none none
+java sb_sounds 1 1
+
+# sounds off: the effects still draw, nothing is played
+java sb_config 0 true false
+java sb_mouse over
+wait 5
+java sb_drawn full full
+java sb_sounds 1 1
+java sb_mouse away
+wait 5
+
+# animations off: the game's own highlight, and the sounds
+java sb_config 300 false true
+java sb_mouse over
+wait 5
+java sb_drawn none none
+java sb_sounds 2 1
+shot 04_vanilla_highlight
+java sb_mouse away
+wait 5
+java sb_sounds 2 2
+
+java sb_config 300 true true
+close

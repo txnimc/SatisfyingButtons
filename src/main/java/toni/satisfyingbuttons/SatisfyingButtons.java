@@ -1,175 +1,23 @@
 package toni.satisfyingbuttons;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
-import toni.lib.utils.ColorUtils;
+import toni.satisfyingbuttons.platform.Platform;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import toni.satisfyingbuttons.accessors.IAbstractButtonAccessor;
-import toni.satisfyingbuttons.foundation.config.AllConfigs;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.util.CommonColors;
-#if AFTER_21_1
-import net.minecraft.client.renderer.RenderType;
-#endif
-#if AFTER_21_1
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-#else
-import static net.minecraft.client.gui.components.AbstractWidget.WIDGETS_LOCATION;
-#endif
+/**
+ * Common entry point. Every loader's entry class (platform/<loader>) calls {@link #init} first, on the client and on
+ * a dedicated server. Keep loader-specific code out of here: ask {@link Platform#get()} for what differs.
+ */
+public final class SatisfyingButtons {
+    public static final String MOD_ID = "satisfying_buttons";
+    public static final String NAME = "Satisfying Buttons";
+    public static final Logger LOG = LoggerFactory.getLogger(NAME);
 
-#if FABRIC
-    import net.fabricmc.api.ClientModInitializer;
-    import net.fabricmc.api.ModInitializer;
-    #if after_21_1
-    import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeConfigRegistry;
-    import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.client.ConfigScreenFactoryRegistry;
-    import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-    #endif
-
-    #if current_20_1
-    import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry;
-    #endif
-#endif
-
-#if FORGE
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.registries.*;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-#endif
-
-
-#if NEO
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-#endif
-
-
-#if FORGELIKE
-@Mod("satisfying_buttons")
-#endif
-public class SatisfyingButtons #if FABRIC implements ModInitializer, ClientModInitializer #endif
-{
-    public static final String MODNAME = "Satisfying Buttons";
-    public static final String MODID = "satisfying_buttons";
-    public static final Logger LOGGER = LogManager.getLogger(MODNAME);
-
-    public SatisfyingButtons(#if NEO IEventBus modEventBus, ModContainer modContainer #endif) {
-        #if FORGE
-        var context = FMLJavaModLoadingContext.get();
-        var modEventBus = context.getModEventBus();
-
-        SatisfyingButtonsClient.SOUNDS.register(FMLJavaModLoadingContext.get().getModEventBus());
-        #endif
-
-        #if FORGELIKE
-        modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(this::clientSetup);
-
-        AllConfigs.register((type, spec) -> {
-            #if FORGE
-            ModLoadingContext.get().registerConfig(type, spec);
-            #elif NEO
-            modContainer.registerConfig(type, spec);
-            modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-            #endif
-        });
-        #endif
+    private SatisfyingButtons() {
     }
 
-    #if FABRIC @Override #endif
-    public void onInitialize() {
-        #if FABRIC
-        AllConfigs.register((type, spec) -> {
-            #if AFTER_21_1
-            NeoForgeConfigRegistry.INSTANCE.register(SatisfyingButtons.MODID, type, spec);
-            #else
-            ForgeConfigRegistry.INSTANCE.register(SatisfyingButtons.MODID, type, spec);
-            #endif
-        });
-            #if AFTER_21_1
-            ConfigScreenFactoryRegistry.INSTANCE.register(SatisfyingButtons.MODID, ConfigurationScreen::new);
-            #endif
-        #endif
-
+    public static void init(Platform platform) {
+        Platform.set(platform);
+        LOG.info("{} loaded on {}", NAME, platform.loader());
     }
-
-    #if FABRIC @Override #endif
-    public void onInitializeClient() {
-        SatisfyingButtonsClient.init();
-    }
-
-    public static void renderButtonOverlay(GuiGraphics graphics, AbstractButton ths)
-    {
-        var accessor = (IAbstractButtonAccessor) ths;
-        var millis = Util.getMillis();
-        var hovertime = accessor.satisfyingButtons$getHoverTime();
-
-        var ticks = millis - hovertime;
-        if (ticks <= 0 || !ths.isHovered())
-            return;
-
-        if (AllConfigs.client().FadeInVanillaWidgetTexture.get())
-        {
-            var alpha = Mth.clamp(1f / ((float) AllConfigs.client().FadeInVanillaWidgetTextureOnHoverTime.get() / ticks), 0f, 1f);
-            setColor(graphics, 1.0F, 1.0F, 1.0F, alpha);
-            RenderSystem.enableBlend();
-            RenderSystem.enableDepthTest();
-
-            #if AFTER_21_4
-            graphics.blitSprite(RenderType::guiTextured, AbstractButton.SPRITES.get(ths.active, ths.isHoveredOrFocused()), ths.getX(), ths.getY(), ths.getWidth(), ths.getHeight(), ColorUtils.white(alpha));
-            #elif AFTER_21_1
-            graphics.blitSprite(AbstractButton.SPRITES.get(ths.active, ths.isHoveredOrFocused()), ths.getX(), ths.getY(), ths.getWidth(), ths.getHeight());
-            #else
-            graphics.blitNineSliced(WIDGETS_LOCATION, ths.getX(), ths.getY(), ths.getWidth(), ths.getHeight(), 20, 4, 200, 20, 0, 46 + 2 * 20);
-            #endif
-
-            setColor(graphics, 1.0F, 1.0F, 1.0F, 1.0F);
-        }
-
-        if (AllConfigs.client().DarkenButtonOnHover.get())
-        {
-            var overlayAlpha = Mth.clamp(1f / ((float) AllConfigs.client().DarkenButtonOnHoverTime.get() / ticks), 0f, 1f);
-            var color = AllConfigs.client().DarkenButtonColor.get();
-            var lerped = ColorUtils.color(
-                    (int) Mth.lerp(overlayAlpha, 0, ColorUtils.alpha(color)),
-                    ColorUtils.red(color),
-                    ColorUtils.green(color),
-                    ColorUtils.blue(color));
-
-            graphics.fill(ths.getX(), ths.getY(), ths.getX() + ths.getWidth(), ths.getY() +ths.getHeight(), lerped);
-        }
-    }
-
-
-    private static void setColor(GuiGraphics graphics, float v, float v1, float v2, float alpha) {
-        #if mc < 214
-        graphics.setColor(v, v1, v2, alpha);
-        #endif
-    }
-
-    // Forg event stubs to call the Fabric initialize methods, and set up cloth config screen
-    #if FORGELIKE
-    public void commonSetup(FMLCommonSetupEvent event) { onInitialize(); }
-    public void clientSetup(FMLClientSetupEvent event) { onInitializeClient(); }
-    #endif
 }
