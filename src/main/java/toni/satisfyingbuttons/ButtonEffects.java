@@ -95,7 +95,7 @@ public final class ButtonEffects {
             float opacity = progress(now - state.highlightStart, config.FadeInVanillaWidgetTextureOnHoverTime.get());
             state.lastHighlight = opacity;
             //? if >=26.1 {
-            graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, HIGHLIGHTED_SPRITE, x, y, width, height,
+            graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, HIGHLIGHTED_SPRITE, x, y, width, height,
                 net.minecraft.util.ARGB.white(opacity * alpha));
             //?} elif >=1.21 {
             /*graphics.setColor(1.0F, 1.0F, 1.0F, opacity * alpha);
@@ -126,6 +126,10 @@ public final class ButtonEffects {
 
     private static void play(SoundEvent sound, CClient config) {
         float pitch = config.ButtonSoundPitch.get().floatValue(), volume = config.ButtonSoundVolume.get().floatValue();
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+        //? if >=26.4 {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(sound), pitch, volume));
+        //?} else {
+        /*Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+        *///?}
     }
 }

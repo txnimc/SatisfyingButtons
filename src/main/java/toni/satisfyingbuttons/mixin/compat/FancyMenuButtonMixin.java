@@ -25,7 +25,7 @@ public class FancyMenuButtonMixin {
     private void satisfying_buttons$effects(GuiGraphicsExtractor graphics, float partialTick, CallbackInfo ci) {
         AbstractButton button = (AbstractButton) (Object) this;
         HoverTracked tracked = (HoverTracked) this;
-        ButtonEffects.apply(graphics, button, tracked.satisfying_buttons$state(), button.isHovered(), button.isHoveredOrFocused(), tracked.satisfying_buttons$alpha());
+        ButtonEffects.apply(graphics, button, tracked.satisfying_buttons$state(), button.isHovered(), button.isHovered() || button.isFocused(), tracked.satisfying_buttons$alpha());
     }
 
     //? if >=1.21 {

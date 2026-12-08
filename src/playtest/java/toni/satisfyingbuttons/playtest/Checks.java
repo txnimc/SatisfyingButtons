@@ -58,11 +58,29 @@ public final class Checks implements CheckSet {
             return false;
         }
 
+        //? if >=26.4 {
+        // 26.4: the mouse position is part of the graphics object, so the scripted one is written into it
         @Override
+        public void extractRenderState(GuiGraphicsExtractor graphics) {
+            int x = over ? target().getX() + 30 : 2, y = over ? target().getY() + 10 : 2;
+            try {
+                for (String name : new String[] {"mouseX", "mouseY"}) {
+                    var field = GuiGraphicsExtractor.class.getDeclaredField(name);
+                    field.setAccessible(true);
+                    field.setInt(graphics, name.equals("mouseX") ? x : y);
+                }
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+            super.extractRenderState(graphics);
+        }
+        //?} else {
+        /*@Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             int x = over ? target().getX() + 30 : 2, y = over ? target().getY() + 10 : 2;
             super.extractRenderState(graphics, x, y, partialTick);
         }
+        *///?}
     }
 
     private static boolean fancyTarget;

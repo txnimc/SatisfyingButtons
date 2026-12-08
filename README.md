@@ -15,7 +15,7 @@ Adds button sounds and enhanced hover effects.
 
 | | |
 |---|---|
-| Minecraft | 26.3, 26.1.2, 1.21.1 (Fabric, NeoForge), 1.20.1 (Fabric, Forge) |
+| Minecraft | 26.4, 26.1.2, 1.21.1 (Fabric, NeoForge), 1.20.1 (Fabric, Forge) |
 | Required | [TxniLib](https://modrinth.com/mod/txnilib) 2.0, Fabric API on Fabric |
 
 ## Building
@@ -24,7 +24,7 @@ Needs JDK 25 for Gradle (other JDKs are downloaded as needed), and TxniLib's jar
 
 ```
 ./gradlew dist          # all jars into dist/
-./gradlew :26.3-fabric:runClient
+./gradlew :26.4-fabric:runClient
 ```
 
 See `dev/playtest/README.md` for the automated playtests.
