@@ -1,0 +1,53 @@
+# With FancyMenu installed: the game's buttons still get the effects, and so does FancyMenu's own button class.
+cmd time set 6000
+cmd gamemode creative @a
+cmd tp @a 0.5 -60 0.5 -90 0
+wait 40
+java mod_loaded
+java mod_present fancymenu
+java sb_fancymenu yes
+
+java sb_config 5000 true true
+java sb_open
+wait 10
+screen test_screen TestScreen
+
+# the game's own button, as in hover.txt
+java sb_drawn none none
+java sb_mouse over
+wait 30
+java sb_drawn partial partial
+java sb_sounds 1 0
+java sb_mouse away
+wait 5
+java sb_sounds 1 1
+
+# FancyMenu's button
+java sb_target fancy
+wait 5
+java sb_drawn none none
+shot 01_fancy_away
+java sb_mouse over
+wait 30
+java sb_drawn partial partial
+java sb_sounds 2 1
+shot 02_fancy_fading
+wait 90
+java sb_drawn full full
+shot 03_fancy_hovered
+java sb_mouse away
+wait 5
+java sb_drawn none none
+java sb_sounds 2 2
+
+# animations off: FancyMenu's own highlight
+java sb_config 300 false true
+java sb_mouse over
+wait 5
+java sb_drawn none none
+shot 04_fancy_plain_highlight
+java sb_mouse away
+wait 5
+
+java sb_config 300 true true
+close

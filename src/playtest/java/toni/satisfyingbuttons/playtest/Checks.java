@@ -22,7 +22,7 @@ public final class Checks implements CheckSet {
 
     /** A screen with one button, drawn with a mouse position the script sets: the real mouse is never used. */
     private static final class TestScreen extends Screen {
-        Button button, disabled;
+        Button button, disabled, fancy;
         boolean over;
 
         TestScreen() {
@@ -34,6 +34,17 @@ public final class Checks implements CheckSet {
             button = addRenderableWidget(Button.builder(Component.literal("Hover me"), b -> { }).bounds(width / 2 - 100, height / 2 - 24, 200, 20).build());
             disabled = addRenderableWidget(Button.builder(Component.literal("Disabled"), b -> { }).bounds(width / 2 - 100, height / 2 + 4, 200, 20).build());
             disabled.active = false;
+            // with FancyMenu installed: one of its own buttons, in its default look
+            try {
+                for (var constructor : Class.forName("de.keksuccino.fancymenu.util.rendering.ui.widget.button.ExtendedButton").getConstructors()) {
+                    Class<?>[] types = constructor.getParameterTypes();
+                    if (types.length != 6 || types[4] != String.class) continue;
+                    Button.OnPress nothing = b -> { };
+                    fancy = addRenderableWidget((Button) constructor.newInstance(width / 2 - 100, height / 2 + 32, 200, 20, "FancyMenu button", nothing));
+                }
+            } catch (ReflectiveOperationException | LinkageError e) {
+                fancy = null;
+            }
         }
 
         //? if >=1.21 {
@@ -49,13 +60,20 @@ public final class Checks implements CheckSet {
 
         @Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            int x = over ? button.getX() + 30 : 2, y = over ? button.getY() + 10 : 2;
+            int x = over ? target().getX() + 30 : 2, y = over ? target().getY() + 10 : 2;
             super.extractRenderState(graphics, x, y, partialTick);
         }
     }
 
+    private static boolean fancyTarget;
+
+    /** The button the mouse and the checks are about: the plain one, or FancyMenu's after `java sb_target fancy`. */
+    private static Button target() {
+        return fancyTarget ? screen.fancy : screen.button;
+    }
+
     private static ButtonEffects.State state() {
-        return ((HoverTracked) screen.button).satisfying_buttons$state();
+        return ((HoverTracked) target()).satisfying_buttons$state();
     }
 
     @Override
@@ -77,6 +95,7 @@ public final class Checks implements CheckSet {
         });
         ol1v3.comparator.api.Checks.register("sb_open", () -> {
             screen = new TestScreen();
+            fancyTarget = false;
             //? if >=26.3 {
             Minecraft.getInstance().gui.setScreen(screen);
             //?} else {
@@ -106,9 +125,17 @@ public final class Checks implements CheckSet {
             ButtonEffects.State state = state();
             ButtonEffects.State other = ((HoverTracked) screen.disabled).satisfying_buttons$state();
             boolean ok = level(state.lastHighlight).equals(parts[0]) && level(state.lastDarken).equals(parts[1])
-                && other.lastHighlight == 0 && other.lastDarken == 0 && screen.button.isHovered() == screen.over;
+                && other.lastHighlight == 0 && other.lastDarken == 0 && target().isHovered() == screen.over;
             return ol1v3.comparator.api.Checks.result(ok, "highlight " + state.lastHighlight + ", darken " + state.lastDarken
-                + ", hovered " + screen.button.isHovered() + ", disabled button " + other.lastHighlight + "/" + other.lastDarken);
+                + ", hovered " + target().isHovered() + ", disabled button " + other.lastHighlight + "/" + other.lastDarken);
+        });
+        // `java sb_target fancy|plain`: FancyMenu's own button, which only exists with FancyMenu installed
+        ol1v3.comparator.api.Checks.registerWithArgument("sb_target", argument -> {
+            if (screen == null) return ol1v3.comparator.api.Checks.result(false, "no test screen");
+            fancyTarget = argument.trim().equals("fancy");
+            screen.over = false;
+            boolean ok = !fancyTarget || screen.fancy != null;
+            return ol1v3.comparator.api.Checks.result(ok, ok ? "target " + target().getClass().getName() : "no FancyMenu button on the screen");
         });
         // `java sb_config <fade millis> <animation true|false> <sound true|false>`
         ol1v3.comparator.api.Checks.registerWithArgument("sb_config", argument -> {
