@@ -1,0 +1,37 @@
+# What the hover effects cost: a screen with a hovered button, effects off, then fading on it.
+
+until chunks
+hud off
+cmd time set 6000
+cmd weather clear
+[>=1.21.11] cmd gamerule advance_time false
+[<1.21.11] cmd gamerule doDaylightCycle false
+[>=1.21.11] cmd gamerule spawn_mobs false
+[<1.21.11] cmd gamerule doMobSpawning false
+cmd gamemode creative @a
+cmd summon minecraft:marker 0 -60 0
+cmd kill @e[type=!minecraft:player]
+cmd tp @a 0.5 -60 0.5 -90 0
+java sb_config 5000 false false
+java sb_open
+wait 10
+java sb_mouse over
+until calm
+perf start warmup
+wait 200
+perf stop
+perf start off
+wait 100
+perf stop
+java sb_mouse away
+wait 5
+java sb_config 5000 true false
+java sb_mouse over
+until calm
+perf start on
+wait 100
+perf stop
+close
+
+# limits, well clear of what a Ryzen 7 5800X with a Radeon 7800 XT needs
+compare on off frame_avg <= 30%
