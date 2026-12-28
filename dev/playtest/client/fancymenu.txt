@@ -19,12 +19,12 @@ wait 30
 java sb_drawn partial partial
 java sb_sounds 1 0
 java sb_mouse away
-wait 5
+until java sb_drawn none none
 java sb_sounds 1 1
 
 # FancyMenu's button
 java sb_target fancy
-wait 5
+until java sb_drawn none none
 java sb_drawn none none
 shot 01_fancy_away
 java sb_mouse over
@@ -32,22 +32,22 @@ wait 30
 java sb_drawn partial partial
 java sb_sounds 2 1
 shot 02_fancy_fading
-wait 90
+until java sb_drawn full full
 java sb_drawn full full
 shot 03_fancy_hovered
 java sb_mouse away
-wait 5
+until java sb_drawn none none
 java sb_drawn none none
 java sb_sounds 2 2
 
 # animations off: FancyMenu's own highlight
 java sb_config 300 false true
 java sb_mouse over
-wait 5
+until java sb_drawn none none
 java sb_drawn none none
 shot 04_fancy_plain_highlight
 java sb_mouse away
-wait 5
+until java sb_drawn none none
 
 java sb_config 300 true true
 close

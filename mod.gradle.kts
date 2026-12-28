@@ -30,15 +30,50 @@ val t = extra["target"] as ModTarget
 // }
 
 repositories {
-    // TxniLib 2.0.0 is not published yet: its jars come from the sibling project's dist/ folder
-    // (coordinates local:txnilib:<version>+<target>). Replace with Modrinth coordinates once released.
+    // TxniLib's builds for these versions, from the clone beside this one (../txnilib, `gradlew dist`)
     flatDir { dirs(rootProject.file("../txnilib/dist")) }
 }
 
-repositories {
-    // TxniLib and the other ol1v3 mods (group dev.ol1v3)
-    maven("https://maven.ol1v3.dev/releases") {
-        name = "ol1v3"
-        content { includeGroup("dev.ol1v3") }
+if (t.loader == "fabric") {
+    // Dev runs only: ModernFix (it comes with Comparator) can't handle a mod whose files lie in several folders and
+    // reports them as missing, so its sounds would not load. A jar has one root and is not affected.
+    val option = "mixin.perf.resourcepacks=false"
+    val config = file("run/config/modernfix-mixins.properties")
+    if (!config.exists() || option !in config.readLines()) {
+        config.parentFile.mkdirs()
+        config.appendText("$option\n")
     }
+}
+
+if (t.loader == "fabric" && t.matches("<1.17")) {
+    // Playtests only: this Fabric API reads one folder per mod (the classes), so the sounds would be missing.
+    // Starts the game from one folder that holds everything, build/playtest/root, by rewriting the launch file
+    // playtest.py reads.
+    for (mode in listOf("client", "server")) {
+        val oneFolder = tasks.register("playtest${mode.replaceFirstChar { it.uppercase() }}OneFolder") {
+            val file = layout.buildDirectory.file("playtest/$mode.launch.json").get().asFile
+            val root = layout.buildDirectory.dir("playtest/root-$mode").get().asFile
+            doLast {
+                if (!file.exists()) return@doLast
+                @Suppress("UNCHECKED_CAST")
+                val launch = groovy.json.JsonSlurper().parse(file) as MutableMap<String, Any?>
+                val folders = (launch["outputs"] as List<*>).map { it.toString() }
+                project.sync {
+                    from(folders)
+                    into(root)
+                    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+                }
+                launch["classpath"] = listOf(root.absolutePath) + (launch["classpath"] as List<*>).filter { it !in folders }
+                file.writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(launch)))
+            }
+        }
+        tasks.matching { it.name == "playtest${mode.replaceFirstChar { it.uppercase() }}Launch" }.configureEach { finalizedBy(oneFolder) }
+    }
+}
+
+// Dev runs only: FancyMenu 3 shows its welcome screen in place of the title screen, which the playtests wait for. Its
+// options file only exists after a first start, so that one still has to be closed by hand (or timed out).
+file("run/config/fancymenu/options.txt").takeIf { it.exists() }?.let {
+    val text = it.readText()
+    if ("show_welcome_screen = 'true'" in text) it.writeText(text.replace("show_welcome_screen = 'true'", "show_welcome_screen = 'false'"))
 }

@@ -13,7 +13,7 @@ import toni.satisfyingbuttons.foundation.config.CClient;
 /**
  * The hover effects: a sound when the mouse enters and leaves a button, the highlighted button texture fading in
  * instead of switching, and a dark overlay fading in under the label. Called once a frame for each button, right
- * after the game has drawn the button's own background (mixin/client/AbstractButtonMixin; mixin/compat for FancyMenu).
+ * after the game has drawn the button's own background (mixin/client/AbstractWidgetMixin; mixin/compat for FancyMenu).
  */
 public final class ButtonEffects {
     /**
@@ -23,21 +23,25 @@ public final class ButtonEffects {
      */
     public static final Identifier HOVER_ID = VersionUtils.resource(SatisfyingButtons.MOD_ID, "button_hover");
     public static final Identifier UNHOVER_ID = VersionUtils.resource(SatisfyingButtons.MOD_ID, "button_hover_reverse");
-    public static final SoundEvent HOVER = SoundEvent.createVariableRangeEvent(HOVER_ID);
-    public static final SoundEvent UNHOVER = SoundEvent.createVariableRangeEvent(UNHOVER_ID);
+    public static final SoundEvent HOVER = new SoundEvent(HOVER_ID);
+    public static final SoundEvent UNHOVER = new SoundEvent(UNHOVER_ID);
 
     /** A button that was not drawn for this long is taken as new: no leave sound for a screen that was closed. */
     private static final long STALE_MILLIS = 500;
 
     /** How many sounds were played, for the playtests. */
     public static int hoverSounds, unhoverSounds;
+    /** How often a hovered button counted as new because the game stood still for {@link #STALE_MILLIS}, for the playtests. */
+    public static int lateFrames;
 
     private ButtonEffects() {
     }
 
     /** One button's state. */
     public static final class State {
-        private boolean hovered, highlighted;
+        /** The mouse was over it in the last frame (the game's own isHovered() counts the keyboard focus on 1.16.5). */
+        public boolean hovered;
+        private boolean highlighted;
         private long hoverStart, highlightStart, lastFrame;
         /** What the last frame drew: the highlighted texture's opacity and the overlay's (0 to 1), for the playtests. */
         public float lastHighlight, lastDarken;
@@ -66,6 +70,7 @@ public final class ButtonEffects {
 
         long now = now();
         if (now - state.lastFrame > STALE_MILLIS) {
+            if (state.hovered) lateFrames++;
             state.hovered = false;
             state.highlighted = false;
         }
@@ -85,14 +90,16 @@ public final class ButtonEffects {
         }
 
         if (!config.AnimationEnabled.get()) return;
-        int x = button.getX(), y = button.getY(), width = button.getWidth(), height = button.getHeight();
+        int x = button.x, y = button.y, width = button.getWidth(), height = button.getHeight();
 
         if (highlighted && config.FadeInVanillaWidgetTexture.get()) {
             float opacity = progress(now - state.highlightStart, config.FadeInVanillaWidgetTextureOnHoverTime.get());
             state.lastHighlight = opacity;
             graphics.setColor(1.0F, 1.0F, 1.0F, opacity * alpha);
             com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-            graphics.blitNineSliced(AbstractWidget.WIDGETS_LOCATION, x, y, width, height, 20, 4, 200, 20, 0, 86);
+            // the two halves the game itself draws a button from in these versions
+            graphics.blit(AbstractWidget.WIDGETS_LOCATION, x, y, 0, 86, width / 2, height);
+            graphics.blit(AbstractWidget.WIDGETS_LOCATION, x + width / 2, y, 200 - width / 2, 86, width / 2, height);
             graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
         }
 
