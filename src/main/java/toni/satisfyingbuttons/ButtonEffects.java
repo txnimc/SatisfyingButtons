@@ -1,7 +1,7 @@
 package toni.satisfyingbuttons;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import toni.satisfyingbuttons.legacy.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
@@ -25,10 +25,6 @@ public final class ButtonEffects {
     public static final Identifier UNHOVER_ID = VersionUtils.resource(SatisfyingButtons.MOD_ID, "button_hover_reverse");
     public static final SoundEvent HOVER = SoundEvent.createVariableRangeEvent(HOVER_ID);
     public static final SoundEvent UNHOVER = SoundEvent.createVariableRangeEvent(UNHOVER_ID);
-
-    //? if >=1.21 {
-    private static final Identifier HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("widget/button_highlighted");
-    //?}
 
     /** A button that was not drawn for this long is taken as new: no leave sound for a screen that was closed. */
     private static final long STALE_MILLIS = 500;
@@ -94,20 +90,10 @@ public final class ButtonEffects {
         if (highlighted && config.FadeInVanillaWidgetTexture.get()) {
             float opacity = progress(now - state.highlightStart, config.FadeInVanillaWidgetTextureOnHoverTime.get());
             state.lastHighlight = opacity;
-            //? if >=26.1 {
-            graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, HIGHLIGHTED_SPRITE, x, y, width, height,
-                net.minecraft.util.ARGB.white(opacity * alpha));
-            //?} elif >=1.21 {
-            /*graphics.setColor(1.0F, 1.0F, 1.0F, opacity * alpha);
-            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-            graphics.blitSprite(HIGHLIGHTED_SPRITE, x, y, width, height);
-            graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
-            *///?} else {
-            /*graphics.setColor(1.0F, 1.0F, 1.0F, opacity * alpha);
+            graphics.setColor(1.0F, 1.0F, 1.0F, opacity * alpha);
             com.mojang.blaze3d.systems.RenderSystem.enableBlend();
             graphics.blitNineSliced(AbstractWidget.WIDGETS_LOCATION, x, y, width, height, 20, 4, 200, 20, 0, 86);
             graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
-            *///?}
         }
 
         if (hovered && config.DarkenButtonOnHover.get()) {
@@ -126,10 +112,6 @@ public final class ButtonEffects {
 
     private static void play(SoundEvent sound, CClient config) {
         float pitch = config.ButtonSoundPitch.get().floatValue(), volume = config.ButtonSoundVolume.get().floatValue();
-        //? if >=26.4 {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(sound), pitch, volume));
-        //?} else {
-        /*Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
-        *///?}
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
     }
 }

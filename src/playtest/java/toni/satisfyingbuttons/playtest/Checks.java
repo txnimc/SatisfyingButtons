@@ -1,7 +1,7 @@
 package toni.satisfyingbuttons.playtest;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import toni.satisfyingbuttons.legacy.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -47,40 +47,16 @@ public final class Checks implements CheckSet {
             }
         }
 
-        //? if >=1.21 {
-        @Override
-        protected void setInitialFocus() {
-        }
-        //?}
-
         @Override
         public boolean isPauseScreen() {
             return false;
         }
 
-        //? if >=26.4 {
-        // 26.4: the mouse position is part of the graphics object, so the scripted one is written into it
         @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics) {
-            int x = over ? target().getX() + 30 : 2, y = over ? target().getY() + 10 : 2;
-            try {
-                for (String name : new String[] {"mouseX", "mouseY"}) {
-                    var field = GuiGraphicsExtractor.class.getDeclaredField(name);
-                    field.setAccessible(true);
-                    field.setInt(graphics, name.equals("mouseX") ? x : y);
-                }
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException(e);
-            }
-            super.extractRenderState(graphics);
-        }
-        //?} else {
-        /*@Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             int x = over ? target().getX() + 30 : 2, y = over ? target().getY() + 10 : 2;
             super.extractRenderState(graphics, x, y, partialTick);
         }
-        *///?}
     }
 
     private static boolean fancyTarget;
@@ -114,11 +90,7 @@ public final class Checks implements CheckSet {
         ol1v3.comparator.api.Checks.register("sb_open", () -> {
             screen = new TestScreen();
             fancyTarget = false;
-            //? if >=26.3 {
-            Minecraft.getInstance().gui.setScreen(screen);
-            //?} else {
-            /*Minecraft.getInstance().setScreen(screen);
-            *///?}
+            Minecraft.getInstance().setScreen(screen);
             markHover = ButtonEffects.hoverSounds;
             markUnhover = ButtonEffects.unhoverSounds;
             return ol1v3.comparator.api.Checks.result(true, "opened");

@@ -1,6 +1,6 @@
 package toni.satisfyingbuttons.mixin.client;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import toni.satisfyingbuttons.legacy.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import org.spongepowered.asm.mixin.Mixin;
@@ -34,40 +34,7 @@ public abstract class AbstractButtonMixin extends AbstractWidget implements Hove
         return this.alpha;
     }
 
-    //? if >=26.1 {
-    @Unique
-    private boolean satisfying_buttons$highlighted;
-
-    // the highlighted texture is faded in by ButtonEffects, so the game draws the plain one
-    @ModifyArg(method = "extractDefaultSprite", index = 1,
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/WidgetSprites;get(ZZ)Lnet/minecraft/resources/Identifier;"))
-    private boolean satisfying_buttons$plainSprite(boolean highlighted) {
-        satisfying_buttons$highlighted = highlighted;
-        return highlighted && !ButtonEffects.fadesHighlight();
-    }
-
-    @Inject(method = "extractDefaultSprite", at = @At("TAIL"))
-    private void satisfying_buttons$effects(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        ButtonEffects.apply(graphics, this, satisfying_buttons$state, this.isHovered(), satisfying_buttons$highlighted, this.alpha);
-    }
-    //?} elif >=1.21 {
-    /*@Unique
-    private boolean satisfying_buttons$highlighted;
-
-    @ModifyArg(method = "renderWidget", index = 1,
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/WidgetSprites;get(ZZ)Lnet/minecraft/resources/Identifier;"))
-    private boolean satisfying_buttons$plainSprite(boolean highlighted) {
-        satisfying_buttons$highlighted = highlighted;
-        return highlighted && !ButtonEffects.fadesHighlight();
-    }
-
-    @Inject(method = "renderWidget", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
-        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/Identifier;IIII)V"))
-    private void satisfying_buttons$effects(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        ButtonEffects.apply(graphics, this, satisfying_buttons$state, this.isHovered(), satisfying_buttons$highlighted, this.alpha);
-    }
-    *///?} else {
-    /*@Inject(method = "getTextureY", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getTextureY", at = @At("HEAD"), cancellable = true)
     private void satisfying_buttons$plainTexture(CallbackInfoReturnable<Integer> cir) {
         if (this.active && ButtonEffects.fadesHighlight()) cir.setReturnValue(66);
     }
@@ -77,5 +44,4 @@ public abstract class AbstractButtonMixin extends AbstractWidget implements Hove
     private void satisfying_buttons$effects(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         ButtonEffects.apply(graphics, this, satisfying_buttons$state, this.isHovered(), this.isHoveredOrFocused(), this.alpha);
     }
-    *///?}
 }

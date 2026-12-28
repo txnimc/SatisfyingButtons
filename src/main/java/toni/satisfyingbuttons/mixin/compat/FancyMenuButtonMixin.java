@@ -1,6 +1,6 @@
 package toni.satisfyingbuttons.mixin.compat;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import toni.satisfyingbuttons.legacy.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -28,17 +28,9 @@ public class FancyMenuButtonMixin {
         ButtonEffects.apply(graphics, button, tracked.satisfying_buttons$state(), button.isHovered(), button.isHovered() || button.isFocused(), tracked.satisfying_buttons$alpha());
     }
 
-    //? if >=1.21 {
-    @ModifyArg(method = {"extractBackground", "renderBackground"}, index = 1, require = 0, remap = false,
-        at = @At(value = "INVOKE", remap = true, target = "Lnet/minecraft/client/gui/components/WidgetSprites;get(ZZ)Lnet/minecraft/resources/Identifier;"))
-    private boolean satisfying_buttons$plainSprite(boolean highlighted) {
-        return highlighted && !ButtonEffects.fadesHighlight();
-    }
-    //?} else {
-    /*// FancyMenu's copy of the game's private getTextureY (named as on Fabric, and as on Forge)
+    // FancyMenu's copy of the game's private getTextureY (named as on Fabric, and as on Forge)
     @Inject(method = {"getTextureY", "m_274533_"}, at = @At("HEAD"), cancellable = true, require = 0, remap = false)
     private void satisfying_buttons$plainTexture(CallbackInfoReturnable<Integer> cir) {
         if (((AbstractButton) (Object) this).active && ButtonEffects.fadesHighlight()) cir.setReturnValue(66);
     }
-    *///?}
 }
