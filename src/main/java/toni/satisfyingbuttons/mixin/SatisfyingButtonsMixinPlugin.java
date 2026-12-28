@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
- * Adds the FancyMenu mixin when FancyMenu is installed (it is not in the generated mixin list). Runs before the
+ * Adds the FancyMenu mixins when FancyMenu is installed (they are not in the generated mixin list). Runs before the
  * game's classes may be loaded: nothing here may touch a Minecraft class or one of ours that does.
  */
 public final class SatisfyingButtonsMixinPlugin implements IMixinConfigPlugin {
@@ -25,6 +25,7 @@ public final class SatisfyingButtonsMixinPlugin implements IMixinConfigPlugin {
         // net.minecraft.client.main.Main has that name on every loader, and no dedicated server has it
         if (present("net.minecraft.client.main.Main") && present("de.keksuccino.fancymenu.util.rendering.ui.widget.button.ExtendedButton")) {
             mixins.add("compat.FancyMenuButtonMixin");
+            mixins.add("compat.FancyMenuWidgetMixin");
             fancyMenu = true;
         }
         return mixins;

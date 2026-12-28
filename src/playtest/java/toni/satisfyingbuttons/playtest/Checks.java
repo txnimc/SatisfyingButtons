@@ -1,7 +1,10 @@
 package toni.satisfyingbuttons.playtest;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -119,15 +122,20 @@ public final class Checks implements CheckSet {
             boolean ok = hover - late == Integer.parseInt(parts[0]) && unhover == Integer.parseInt(parts[1]);
             return ol1v3.comparator.api.Checks.result(ok, hover + " hover, " + unhover + " unhover, " + late + " late frames");
         });
-        // `java sb_drawn <highlight> <darken>`, each none|partial|full: what the last frame drew on the button
+        // `java sb_drawn <highlight> <darken>`, each none|partial|full: what is on the screen, worked out from the pixels
+        // of the last frame. While the mod's animations are on it also has to be what the mod says it drew
         ol1v3.comparator.api.Checks.registerWithArgument("sb_drawn", argument -> {
             if (screen == null) return ol1v3.comparator.api.Checks.result(false, "no test screen");
             String[] parts = argument.trim().split("\\s+");
             ButtonEffects.State state = state();
             ButtonEffects.State other = ((HoverTracked) screen.disabled).satisfying_buttons$state();
-            boolean ok = level(state.lastHighlight).equals(parts[0]) && level(state.lastDarken).equals(parts[1])
+            float[] seen = seen(target());
+            boolean ok = level(seen[0]).equals(parts[0]) && level(seen[1]).equals(parts[1])
                 && other.lastHighlight == 0 && other.lastDarken == 0 && state.hovered == screen.over;
-            return ol1v3.comparator.api.Checks.result(ok, "highlight " + state.lastHighlight + ", darken " + state.lastDarken
+            if (AllConfigs.client().AnimationEnabled.get())
+                ok &= Math.abs(seen[0] - state.lastHighlight) < 0.06F && Math.abs(seen[1] - state.lastDarken) < 0.06F;
+            return ol1v3.comparator.api.Checks.result(ok, "on screen: highlight " + seen[0] + ", darken " + seen[1] + " (border " + (int) seen[2]
+                + ", inside " + (int) seen[3] + "); the mod: highlight " + state.lastHighlight + ", darken " + state.lastDarken
                 + ", hovered " + state.hovered + ", disabled button " + other.lastHighlight + "/" + other.lastDarken);
         });
         // `java sb_target fancy|plain`: FancyMenu's own button, which only exists with FancyMenu installed
@@ -161,7 +169,43 @@ public final class Checks implements CheckSet {
         *///?}
     }
 
+    /**
+     * How much of the highlighted texture and of the dark overlay is on the screen, 0 to 1 each, then the two pixels it
+     * comes from: one on the button's border and one inside, left of the label. Both are
+     * (plain + (highlighted - plain) * highlight) * (1 - overlay), with the texture's own colors: two equations for the two.
+     */
+    private static float[] seen(Button button) {
+        var minecraft = Minecraft.getInstance();
+        var window = minecraft.getWindow();
+        double scale = window.getGuiScale();
+        float border, inside;
+        //? if >=1.17 {
+        try (NativeImage image = Screenshot.takeScreenshot(minecraft.getMainRenderTarget())) {
+        //?} else {
+        /*try (NativeImage image = Screenshot.takeScreenshot(window.getWidth(), window.getHeight(), minecraft.getMainRenderTarget())) {
+        *///?}
+            int y = (int) ((button.y + 10.5) * scale);
+            border = image.getPixelRGBA((int) ((button.x + 0.5) * scale), y) & 0xFF;
+            inside = image.getPixelRGBA((int) ((button.x + 20.5) * scale), y) & 0xFF;
+        }
+        //? if >=1.19 {
+        try (var stream = minecraft.getResourceManager().getResource(AbstractWidget.WIDGETS_LOCATION).get().open(); NativeImage texture = NativeImage.read(stream)) {
+        //?} else {
+        /*try (var stream = minecraft.getResourceManager().getResource(AbstractWidget.WIDGETS_LOCATION).getInputStream(); NativeImage texture = NativeImage.read(stream)) {
+        *///?}
+            float plainBorder = texture.getPixelRGBA(0, 76) & 0xFF, plainInside = texture.getPixelRGBA(20, 76) & 0xFF;
+            float moreBorder = (texture.getPixelRGBA(0, 96) & 0xFF) - plainBorder, moreInside = (texture.getPixelRGBA(20, 96) & 0xFF) - plainInside;
+            float ratio = border / Math.max(inside, 1);
+            float highlight = (ratio * plainInside - plainBorder) / (moreBorder - ratio * moreInside);
+            float overlay = 1 - inside / (plainInside + moreInside * highlight);
+            return new float[] {highlight, overlay / ((AllConfigs.client().DarkenButtonColor.get() >>> 24) / 255F), border, inside};
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    /** With room for the rounding of the pixels' colors. */
     private static String level(float value) {
-        return value <= 0 ? "none" : value >= 1 ? "full" : "partial";
+        return value <= 0.04F ? "none" : value >= 0.96F ? "full" : "partial";
     }
 }

@@ -17,6 +17,7 @@ shot 01_away
 
 java sb_mouse over
 wait 30
+until java sb_drawn partial partial within 60
 java sb_drawn partial partial
 java sb_sounds 1 0
 shot 02_fading
@@ -42,8 +43,8 @@ until java sb_drawn none none
 # animations off: the game's own highlight, and the sounds
 java sb_config 300 false true
 java sb_mouse over
-until java sb_drawn none none
-java sb_drawn none none
+until java sb_drawn full none
+java sb_drawn full none
 java sb_sounds 2 1
 shot 04_vanilla_highlight
 java sb_mouse away

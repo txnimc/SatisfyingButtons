@@ -16,7 +16,9 @@ screen test_screen TestScreen
 java sb_drawn none none
 java sb_mouse over
 wait 30
+until java sb_drawn partial partial within 60
 java sb_drawn partial partial
+shot 00_plain_fading
 java sb_sounds 1 0
 java sb_mouse away
 until java sb_drawn none none
@@ -29,6 +31,7 @@ java sb_drawn none none
 shot 01_fancy_away
 java sb_mouse over
 wait 30
+until java sb_drawn partial partial within 60
 java sb_drawn partial partial
 java sb_sounds 2 1
 shot 02_fancy_fading
@@ -43,8 +46,8 @@ java sb_sounds 2 2
 # animations off: FancyMenu's own highlight
 java sb_config 300 false true
 java sb_mouse over
-until java sb_drawn none none
-java sb_drawn none none
+until java sb_drawn full none
+java sb_drawn full none
 shot 04_fancy_plain_highlight
 java sb_mouse away
 until java sb_drawn none none
